@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exambro KKA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+
+        .timer-warning {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Login Page -->
+    <div id="loginPage" class="container mx-auto px-4 py-8">
+        <div class="max-w-md mx-auto bg-white rounded-lg shadow-lg p-6">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl font-bold text-gray-800">📝 Exambro KKA</h1>
+                <p class="text-gray-600 mt-2">Masukkan data diri untuk memulai ujian</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="studentName" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Masukkan nama lengkap">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nomor Absen</label>
+                    <input type="number" id="studentNumber" required min="1" max="50"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                           placeholder="Masukkan nomor absen">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
+                    <select id="studentClass" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Pilih Kelas</option>
+                        <option value="Kelas 1">Kelas 1</option>
+                        <option value="Kelas 2">Kelas 2</option>
+                        <option value="Kelas 3">Kelas 3</option>
+                        <option value="Kelas 4">Kelas 4</option>
+                        <option value="Kelas 5">Kelas 5</option>
+                        <option value="Kelas 6">Kelas 6</option>
+                    </select>
+                </div>
+                
+                <button type="submit" 
+                        class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200 font-medium">
+                    Mulai Ujian
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <button onclick="showAdminLogin()" 
+                        class="text-sm text-gray-500 hover:text-gray-700 underline">
+                    Login Admin
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-96">
+            <h2 class="text-xl font-bold mb-4">Login Admin</h2>
+            <form id="adminLoginForm">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                    <input type="text" id="adminUsername" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="adminPassword" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">
+                        Login
+                    </button>
+                    <button type="button" onclick="hideAdminLogin()" 
+                            class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Exam Page -->
+    <div id="examPage" class="hidden">
+        <!-- Header with Timer -->
+        <div class="bg-white shadow-md px-6 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-gray-800">Exambro KKA</h1>
+                <p class="text-sm text-gray-600" id="studentInfo"></p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <div class="text-lg font-semibold text-gray-800">Ujian KKA</div>
+                    <p class="text-sm text-gray-600">Kerjakan dengan teliti</p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="submitExam()" 
+                            class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2 shadow-md">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Selesai dan Kirim Jawaban
+                    </button>
+                    <button onclick="konfirmasiKeluar()" 
+                            class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors font-medium flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Keluar Ujian
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="bg-gray-200 h-2">
+            <div id="progressBar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Question Container -->
+        <div class="container mx-auto px-6 py-8">
+            <div class="max-w-4xl mx-auto">
+                <!-- Question Navigation -->
+                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                    <h2 class="text-lg font-semibold mb-4">Navigasi Soal</h2>
+                    <div id="questionNav" class="grid grid-cols-10 gap-2"></div>
+                </div>
+
+                <!-- Current Question -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <div id="questionContainer"></div>
+                    
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between items-center mt-8 pt-6 border-t border-gray-200">
+                        <button id="prevBtn" onclick="previousQuestion()" 
+                                class="flex items-center gap-2 bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            Sebelumnya
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-sm text-gray-600 mb-1">Soal</p>
+                            <p class="text-lg font-semibold text-gray-800" id="questionCounter">${currentQuestionIndex + 1} dari ${questions.length}</p>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button id="nextBtn" onclick="nextQuestion()" 
+                                    class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                                Selanjutnya
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                            <button id="submitBtn" onclick="submitExam()" 
+                                    class="hidden flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                Kirim Jawaban
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden container mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800">Panel Admin</h1>
+                    <button onclick="logout()" 
+                            class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700">
+                        Logout
+                    </button>
+                </div>
+
+                <!-- Admin Tabs -->
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="flex space-x-8">
+                        <button onclick="showTab('questions')" id="questionsTab"
+                                class="py-2 px-1 border-b-2 border-blue-500 text-blue-600 font-medium">
+                            Kelola Soal
+                        </button>
+                        <button onclick="showTab('results')" id="resultsTab"
+                                class="py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                            Hasil Ujian
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Questions Management -->
+                <div id="questionsContent">
+                    <div class="mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-semibold">Kelola Soal</h2>
+                            <button onclick="showAddQuestionModal()" 
+                                    class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 flex items-center gap-2">
+                                <span>➕</span> Tambah Soal
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 mb-2">📊 Pilihan Ganda</h3>
+                                <p class="text-sm text-gray-600 mb-2">Soal dengan opsi A-D</p>
+                                <div class="text-2xl font-bold text-blue-600" id="mcCount">0</div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 mb-2">✏️ Jawaban Singkat</h3>
+                                <p class="text-sm text-gray-600 mb-2">Soal input teks</p>
+                                <div class="text-2xl font-bold text-green-600" id="shortCount">0</div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h3 class="font-semibold text-gray-800 mb-2">📝 Uraian</h3>
+                                <p class="text-sm text-gray-600 mb-2">Soal essay panjang</p>
+                                <div class="text-2xl font-bold text-purple-600" id="essayCount">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Questions List -->
+                        <div class="bg-white border rounded-lg overflow-hidden">
+                            <div class="bg-gray-50 px-6 py-3 border-b flex justify-between items-center">
+                                <h3 class="font-medium text-gray-800">Daftar Soal</h3>
+                                <div class="flex gap-2">
+                                    <select id="filterType" onchange="filterQuestions()" 
+                                            class="px-3 py-1 border border-gray-300 rounded text-sm">
+                                        <option value="">Semua Tipe</option>
+                                        <option value="multiple_choice">Pilihan Ganda</option>
+                                        <option value="short_answer">Jawaban Singkat</option>
+                                        <option value="essay">Uraian</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <div id="questionsList" class="space-y-4">
+                                    <!-- Questions will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Management -->
+                <div id="resultsContent" class="hidden">
+                    <div class="mb-6">
+                        <h2 class="text-xl font-semibold mb-4">Hasil Ujian Siswa</h2>
+                        
+                        <div class="bg-white border rounded-lg overflow-hidden">
+                            <div class="bg-gray-50 px-6 py-3 border-b">
+                                <h3 class="font-medium text-gray-800">Rekap Hasil</h3>
+                            </div>
+                            <div class="p-6">
+                                <div id="resultsTable" class="overflow-x-auto">
+                                    <p class="text-gray-500 text-center py-8">Belum ada data hasil ujian</p>
+                                </div>
+                                
+                                <div class="flex gap-2 mt-4">
+                                    <button onclick="loadResults()" 
+                                            class="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700">
+                                        Refresh Data
+                                    </button>
+                                    <button onclick="exportToGoogleSheets()" 
+                                            class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700">
+                                        Export ke Google Sheets
+                                    </button>
+                                    <button onclick="clearResults()" 
+                                            class="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-700">
+                                        Hapus Semua Data
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Add Question Modal -->
+    <div id="addQuestionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Tambah Soal Baru</h2>
+                <button onclick="hideAddQuestionModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <form id="addQuestionForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipe Soal</label>
+                    <select id="questionType" onchange="updateQuestionForm()" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Pilih Tipe Soal</option>
+                        <option value="multiple_choice">Pilihan Ganda</option>
+                        <option value="short_answer">Jawaban Singkat</option>
+                        <option value="essay">Uraian</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pertanyaan</label>
+                    <textarea id="questionText" required rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                              placeholder="Masukkan pertanyaan soal..."></textarea>
+                </div>
+                
+                <!-- Multiple Choice Options -->
+                <div id="mcOptions" class="hidden space-y-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pilihan Jawaban</label>
+                    <input type="text" id="optionA" placeholder="Opsi A" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="optionB" placeholder="Opsi B" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="optionC" placeholder="Opsi C" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="optionD" placeholder="Opsi D" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kunci Jawaban</label>
+                        <select id="correctAnswer" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Pilih Kunci Jawaban</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Answer Key for Short Answer and Essay -->
+                <div id="answerKey" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kunci Jawaban / Pedoman Penilaian</label>
+                    <textarea id="answerKeyText" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                              placeholder="Masukkan kunci jawaban atau pedoman penilaian..."></textarea>
+                </div>
+                
+                <div class="flex gap-2 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">
+                        Simpan Soal
+                    </button>
+                    <button type="button" onclick="hideAddQuestionModal()" 
+                            class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Question Modal -->
+    <div id="editQuestionModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Edit Soal</h2>
+                <button onclick="hideEditQuestionModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <form id="editQuestionForm" class="space-y-4">
+                <input type="hidden" id="editQuestionId">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tipe Soal</label>
+                    <select id="editQuestionType" onchange="updateEditQuestionForm()" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="multiple_choice">Pilihan Ganda</option>
+                        <option value="short_answer">Jawaban Singkat</option>
+                        <option value="essay">Uraian</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pertanyaan</label>
+                    <textarea id="editQuestionText" required rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+                
+                <!-- Multiple Choice Options -->
+                <div id="editMcOptions" class="hidden space-y-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Pilihan Jawaban</label>
+                    <input type="text" id="editOptionA" placeholder="Opsi A" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="editOptionB" placeholder="Opsi B" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="editOptionC" placeholder="Opsi C" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="editOptionD" placeholder="Opsi D" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Kunci Jawaban</label>
+                        <select id="editCorrectAnswer" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Answer Key for Short Answer and Essay -->
+                <div id="editAnswerKey" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Kunci Jawaban / Pedoman Penilaian</label>
+                    <textarea id="editAnswerKeyText" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+                </div>
+                
+                <div class="flex gap-2 pt-4">
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700">
+                        Update Soal
+                    </button>
+                    <button type="button" onclick="hideEditQuestionModal()" 
+                            class="flex-1 bg-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-400">
+                        Batal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global Variables
+        let currentUser = null;
+        let questions = [];
+        let answers = {};
+        let currentQuestionIndex = 0;
+
+        let isExamMode = false;
+
+        // Sample Questions Data (normally from Google Sheets)
+        const sampleQuestions = [
+            // Multiple Choice Questions (1-20)
+            {
+                id: 1,
+                type: 'multiple_choice',
+                question: 'Langkah pertama dalam memecahkan masalah adalah…',
+                options: ['A. Mencari solusi', 'B. Memahami masalah', 'C. Mengidentifikasi masalah', 'D. Mengabaikan masalah'],
+                correct: 'C'
+            },
+            {
+                id: 2,
+                type: 'multiple_choice',
+                question: 'Jika kamu ingin membuat jus apel, langkah yang paling awal dilakukan adalah...',
+                options: ['A. Memotong apel', 'B. Mencuci apel', 'C. Memeras apel', 'D. Menambahkan gula'],
+                correct: 'B'
+            },
+            {
+                id: 3,
+                type: 'multiple_choice',
+                question: 'Urutan yang paling logis untuk mengikat tali sepatu adalah…',
+                options: ['A. Membuat simpul, membuat telinga kelinci, memasukkan telinga kelinci', 'B. Membuat telinga kelinci, membuat simpul, memasukkan telinga kelinci', 'C. Membuat telinga kelinci, memasukkan telinga kelinci, membuat simpul', 'D. Membuat simpul, memasukkan telinga kelinci, membuat telinga kelinci'],
+                correct: 'A'
+            },
+            {
+                id: 4,
+                type: 'multiple_choice',
+                question: 'Konsep memecah masalah besar menjadi bagian-bagian kecil disebut…',
+                options: ['A. Abstraksi', 'B. Dekomposisi', 'C. Algoritma', 'D. Pola'],
+                correct: 'B'
+            },
+            {
+                id: 5,
+                type: 'multiple_choice',
+                question: 'Jika kamu ingin menyalakan televisi, urutan yang benar adalah…',
+                options: ['A. Tekan tombol ON pada televisi, hubungkan kabel ke stopkontak', 'B. Hubungkan kabel ke stopkontak, tekan tombol ON pada televisi', 'C. Tekan tombol ON pada remote, hubungkan kabel ke stopkontak', 'D. Hubungkan kabel ke stopkontak, tekan tombol ON pada remote'],
+                correct: 'B'
+            },
+            {
+                id: 6,
+                type: 'multiple_choice',
+                question: 'Apa yang dimaksud dengan "algoritma"?',
+                options: ['A. Gambar yang rumit', 'B. Sekumpulan instruksi untuk menyelesaikan masalah', 'C. Jenis komputer', 'D. Program komputer yang sudah jadi'],
+                correct: 'B'
+            },
+            {
+                id: 7,
+                type: 'multiple_choice',
+                question: 'Menemukan kesamaan atau ciri-ciri yang berulang dalam suatu masalah disebut…',
+                options: ['A. Abstraksi', 'B. Dekomposisi', 'C. Pola', 'D. Algoritma'],
+                correct: 'C'
+            },
+            {
+                id: 8,
+                type: 'multiple_choice',
+                question: 'Saat kamu membuat diagram alir (flowchart) untuk membuat kue, kamu sedang menggunakan konsep…',
+                options: ['A. Abstraksi', 'B. Pola', 'C. Algoritma', 'D. Dekomposisi'],
+                correct: 'C'
+            },
+            {
+                id: 9,
+                type: 'multiple_choice',
+                question: 'Urutan untuk membuat kopi adalah:\n1. Masukkan kopi dan gula ke dalam cangkir.\n2. Tuang air panas.\n3. Aduk hingga rata.\n4. Kopi siap dinikmati.\n\nUrutan di atas adalah contoh dari…',
+                options: ['A. Abstraksi', 'B. Dekomposisi', 'C. Algoritma', 'D. Pola'],
+                correct: 'C'
+            },
+            {
+                id: 10,
+                type: 'multiple_choice',
+                question: 'Jika kamu membuat robot yang bisa bergerak maju, mundur, dan berhenti, kamu sedang memberikan… kepada robot.',
+                options: ['A. Abstraksi', 'B. Pola', 'C. Instruksi', 'D. Solusi'],
+                correct: 'C'
+            },
+            // More computational thinking questions (11-20)
+            {
+                id: 11,
+                type: 'multiple_choice',
+                question: 'Menghilangkan detail yang tidak penting dan fokus pada hal yang utama disebut…',
+                options: ['A. Abstraksi', 'B. Dekomposisi', 'C. Algoritma', 'D. Pola'],
+                correct: 'A'
+            },
+            {
+                id: 12,
+                type: 'multiple_choice',
+                question: 'Contoh dari dekomposisi adalah…',
+                options: ['A. Mengidentifikasi masalah', 'B. Membuat kue dari resep yang ada', 'C. Memecah tugas membersihkan rumah menjadi membersihkan kamar, menyapu, dan mengepel', 'D. Menggunakan pola yang sama untuk masalah yang berbeda'],
+                correct: 'C'
+            },
+            {
+                id: 13,
+                type: 'multiple_choice',
+                question: 'Mana yang termasuk contoh masalah sehari-hari?',
+                options: ['A. Membuat roket luar angkasa', 'B. Menghitung jarak planet', 'C. Menyusun mainan yang berantakan', 'D. Menemukan jenis dinosaurus'],
+                correct: 'C'
+            },
+            {
+                id: 14,
+                type: 'multiple_choice',
+                question: 'Apa yang kamu lakukan jika ingin membuat gambar di komputer, tetapi kamu tidak tahu cara memulai?',
+                options: ['A. Menyerah', 'B. Memecah masalah menjadi bagian kecil: menyalakan komputer, membuka program menggambar, memilih alat gambar', 'C. Meminta orang lain untuk mengerjakannya', 'D. Mencari gambar di internet'],
+                correct: 'B'
+            },
+            {
+                id: 15,
+                type: 'multiple_choice',
+                question: 'Konsep berpikir komputasional membantu kita menjadi lebih…',
+                options: ['A. Cepat dan malas', 'B. Kreatif dan logis', 'C. Lambat dan teliti', 'D. Pintar dan bodoh'],
+                correct: 'B'
+            },
+            {
+                id: 16,
+                type: 'multiple_choice',
+                question: 'Saat kamu membuat daftar belanja, kamu sedang menerapkan…',
+                options: ['A. Dekomposisi', 'B. Algoritma', 'C. Pola', 'D. Abstraksi'],
+                correct: 'B'
+            },
+            {
+                id: 17,
+                type: 'multiple_choice',
+                question: 'Jika kamu menemukan bahwa semua masalah memiliki pola yang sama, kamu sedang melakukan…',
+                options: ['A. Abstraksi', 'B. Dekomposisi', 'C. Pengenalan pola', 'D. Solusi'],
+                correct: 'C'
+            },
+            {
+                id: 18,
+                type: 'multiple_choice',
+                question: 'Urutan untuk mencuci piring adalah...',
+                options: ['A. Mengeringkan, membilas, mencuci', 'B. Mencuci, membilas, mengeringkan', 'C. Membilas, mengeringkan, mencuci', 'D. Mencuci, mengeringkan, membilas'],
+                correct: 'B'
+            },
+            {
+                id: 19,
+                type: 'multiple_choice',
+                question: 'Manakah pernyataan yang paling tepat mengenai urutan instruksi yang logis?',
+                options: ['A. Urutan yang dilakukan secara acak', 'B. Urutan yang bisa dibalik-balik', 'C. Urutan yang tidak penting', 'D. Urutan langkah-langkah yang harus dilakukan secara berurutan agar berhasil'],
+                correct: 'D'
+            },
+            {
+                id: 20,
+                type: 'multiple_choice',
+                question: 'Tujuan utama dari berpikir komputasional adalah…',
+                options: ['A. Memahami cara kerja komputer', 'B. Memecahkan masalah secara efektif dan sistematis', 'C. Menjadi seorang programmer', 'D. Menemukan semua pola'],
+                correct: 'B'
+            },
+            
+            // Short Answer Questions (21-30)
+            {
+                id: 21,
+                type: 'short_answer',
+                question: 'Langkah-langkah yang harus diikuti secara berurutan untuk menyelesaikan suatu masalah disebut…',
+                answerKey: 'Algoritma'
+            },
+            {
+                id: 22,
+                type: 'short_answer',
+                question: 'Memecah masalah besar menjadi bagian-bagian yang lebih kecil disebut…',
+                answerKey: 'Dekomposisi'
+            },
+            {
+                id: 23,
+                type: 'short_answer',
+                question: 'Menemukan kesamaan pada masalah yang berbeda disebut…',
+                answerKey: 'Pengenalan Pola'
+            },
+            {
+                id: 24,
+                type: 'short_answer',
+                question: 'Jika kamu ingin menyiram bunga, urutan logis setelah mengambil alat penyiram adalah…',
+                answerKey: 'Mengisi penyiram dengan air'
+            },
+            {
+                id: 25,
+                type: 'short_answer',
+                question: 'Untuk membuat mie instan, kita harus memasak air terlebih dahulu. Ini adalah contoh dari urutan yang…',
+                answerKey: 'Logis'
+            },
+            {
+                id: 26,
+                type: 'short_answer',
+                question: 'Konsep memfokuskan pada detail penting dan mengabaikan yang tidak penting disebut…',
+                answerKey: 'Abstraksi'
+            },
+            {
+                id: 27,
+                type: 'short_answer',
+                question: 'Langkah pertama untuk memakai kaus kaki adalah…',
+                answerKey: 'Ambil kaus kaki'
+            },
+            {
+                id: 28,
+                type: 'short_answer',
+                question: 'Alur atau langkah-langkah untuk membuat sesuatu disebut…',
+                answerKey: 'Algoritma'
+            },
+            {
+                id: 29,
+                type: 'short_answer',
+                question: 'Jika kamu menemukan bahwa semua botol memiliki tutup, kamu sedang menerapkan konsep…',
+                answerKey: 'Pengenalan Pola'
+            },
+            {
+                id: 30,
+                type: 'short_answer',
+                question: 'Untuk memecahkan masalah, kita harus memulai dengan… masalah.',
+                answerKey: 'Mengidentifikasi'
+            },
+            
+            // Essay Questions (31-35)
+            {
+                id: 31,
+                type: 'essay',
+                question: 'Jelaskan langkah-langkah yang kamu lakukan untuk mempersiapkan bekal makan siang ke sekolah. Gunakan konsep berpikir komputasional dalam jawabanmu!',
+                answerKey: 'Dekomposisi: Saya memecah tugas membuat bekal menjadi beberapa bagian: membuat nasi, membuat lauk, dan menyiapkan buah. Algoritma: Untuk membuat nasi, langkahnya adalah: 1) cuci beras, 2) masukkan beras ke penanak nasi, 3) tambahkan air, 4) masak hingga matang. Pola: Saya bisa menggunakan pola yang sama untuk membuat bekal setiap hari, hanya mengganti jenis lauknya. Abstraksi: Saya hanya fokus pada cara memasak dan mengabaikan detail lain yang tidak penting, seperti merek panci atau jenis kompor.'
+            },
+            {
+                id: 32,
+                type: 'essay',
+                question: 'Jika kamu ingin membuat mainan mobil-mobilan dari kardus bekas, jelaskan urutan instruksi yang logis dari awal hingga mainan tersebut siap dimainkan!',
+                answerKey: '1. Siapkan alat dan bahan (kardus, gunting, lem, spidol). 2. Gambar pola mainan pada kardus. 3. Gunting pola yang sudah digambar. 4. Gabungkan bagian-bagian yang sudah digunting menggunakan lem. 5. Hias mainan dengan spidol. 6. Tunggu lem kering. Mainan siap. (Kebijakan guru)'
+            },
+            {
+                id: 33,
+                type: 'essay',
+                question: 'Apa yang dimaksud dengan dekomposisi? Berikan contohnya dalam kehidupan sehari-hari!',
+                answerKey: 'Dekomposisi adalah proses memecah suatu masalah besar yang kompleks menjadi masalah-masalah kecil yang lebih mudah diselesaikan. Contoh: Tugas membersihkan kamar yang besar bisa dipecah menjadi: 1) membereskan tempat tidur, 2) menyapu lantai, 3) mengelap meja, 4) merapikan buku. (Kebijakan guru)'
+            },
+            {
+                id: 34,
+                type: 'essay',
+                question: 'Jelaskan perbedaan antara abstraksi dan pengenalan pola dalam berpikir komputasional!',
+                answerKey: 'Abstraksi adalah proses menghilangkan detail yang tidak penting dan berfokus pada inti masalah. Contoh: Saat melihat peta, kita hanya melihat jalan utama dan bangunan penting, bukan setiap rumah dan pohon. (Kebijakan guru) Pengenalan pola adalah proses menemukan kesamaan atau ciri yang berulang pada masalah yang berbeda. Contoh: Menemukan bahwa cara membuat kue yang berbeda (kue kering, kue bolu) memiliki pola yang sama, yaitu mencampur bahan kering, bahan basah, lalu dipanggang. (Kebijakan guru)'
+            },
+            {
+                id: 35,
+                type: 'essay',
+                question: 'Menurutmu, mengapa urutan instruksi sangat penting dalam menyelesaikan suatu masalah? Berikan satu contoh jika urutan instruksi tidak diikuti dengan benar!',
+                answerKey: 'Urutan instruksi sangat penting karena jika urutan tidak diikuti dengan benar, hasil yang diharapkan tidak akan tercapai atau bahkan bisa menjadi salah. Contoh: Jika kamu ingin membuat telur dadar, tetapi kamu memasak telur (menggoreng) sebelum mengocoknya, kamu tidak akan mendapatkan telur dadar, melainkan telur ceplok. Urutan yang benar adalah mengocok telur terlebih dahulu baru digoreng.'
+            }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            questions = [...sampleQuestions];
+            updateQuestionCounts();
+        });
+
+        // Login Functions
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('studentName').value;
+            const number = document.getElementById('studentNumber').value;
+            const studentClass = document.getElementById('studentClass').value;
+            
+            currentUser = {
+                name: name,
+                number: number,
+                class: studentClass,
+                loginTime: new Date().toISOString()
+            };
+            
+            startExam();
+        });
+
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // Simple admin authentication (in real app, use proper authentication)
+            if (username === 'admin' && password === 'admin123') {
+                showAdminPanel();
+                hideAdminLogin();
+            } else {
+                alert('Username atau password salah!');
+            }
+        });
+
+        function showAdminLogin() {
+            document.getElementById('adminLoginModal').classList.remove('hidden');
+        }
+
+        function hideAdminLogin() {
+            document.getElementById('adminLoginModal').classList.add('hidden');
+            document.getElementById('adminLoginForm').reset();
+        }
+
+        // Exam Functions
+        function startExam() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('examPage').classList.remove('hidden');
+            
+            // Enable exam browser mode
+            enableExamMode();
+            
+            // Initialize exam
+            document.getElementById('studentInfo').textContent = 
+                `${currentUser.name} - ${currentUser.number} - ${currentUser.class}`;
+            
+            createQuestionNavigation();
+            showQuestion(0);
+        }
+
+        function returnToLogin() {
+            // Disable exam mode
+            isExamMode = false;
+            
+            // Remove event listeners
+            document.removeEventListener('contextmenu', preventAction);
+            document.body.style.userSelect = '';
+            document.body.style.webkitUserSelect = '';
+            
+            // Reset all data
+            currentUser = null;
+            answers = {};
+            currentQuestionIndex = 0;
+            
+            // Hide all pages and show login
+            document.getElementById('examPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            
+            // Reset forms
+            document.getElementById('loginForm').reset();
+            
+            // Show success message
+            setTimeout(() => {
+                alert('🔄 Kembali ke menu login.\n\nAnda dapat login kembali untuk mengerjakan ujian lain atau admin dapat melihat hasil ujian.');
+            }, 500);
+        }
+
+        function enableExamMode() {
+            isExamMode = true;
+            
+            // Disable right click
+            document.addEventListener('contextmenu', preventAction);
+            
+            // Disable keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Disable F12, Ctrl+Shift+I, Ctrl+U, Ctrl+S, Ctrl+A, Ctrl+C, Ctrl+V, F5, Ctrl+R
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && (e.shiftKey && e.key === 'I')) ||
+                    (e.ctrlKey && e.key === 'u') ||
+                    (e.ctrlKey && e.key === 's') ||
+                    (e.ctrlKey && e.key === 'a') ||
+                    (e.ctrlKey && e.key === 'c') ||
+                    (e.ctrlKey && e.key === 'v') ||
+                    e.key === 'F5' ||
+                    (e.ctrlKey && e.key === 'r')) {
+                    preventAction(e);
+                }
+            });
+            
+            // Disable text selection
+            document.body.style.userSelect = 'none';
+            document.body.style.webkitUserSelect = 'none';
+            
+            // Prevent tab switching
+            window.addEventListener('blur', function() {
+                if (isExamMode) {
+                    alert('Peringatan: Jangan beralih ke aplikasi lain selama ujian!');
+                    window.focus();
+                }
+            });
+        }
+
+        function preventAction(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+
+
+        function createQuestionNavigation() {
+            const nav = document.getElementById('questionNav');
+            nav.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = index + 1;
+                btn.className = 'w-10 h-10 rounded-md border-2 border-gray-300 hover:bg-gray-100 transition-colors';
+                btn.onclick = () => showQuestion(index);
+                btn.id = `nav-${index}`;
+                nav.appendChild(btn);
+            });
+        }
+
+        function showQuestion(index) {
+            currentQuestionIndex = index;
+            const question = questions[index];
+            
+            updateQuestionNavigation();
+            updateProgressBar();
+            
+            const container = document.getElementById('questionContainer');
+            let html = `
+                <div class="mb-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800">
+                            Soal ${index + 1} dari ${questions.length}
+                        </h3>
+                        <span class="px-3 py-1 rounded-full text-sm font-medium ${getTypeColor(question.type)}">
+                            ${getTypeLabel(question.type)}
+                        </span>
+                    </div>
+                    <p class="text-gray-700 mb-6 leading-relaxed">${question.question}</p>
+                </div>
+            `;
+            
+            if (question.type === 'multiple_choice') {
+                html += '<div class="space-y-3">';
+                question.options.forEach((option, i) => {
+                    const letter = String.fromCharCode(65 + i);
+                    const isChecked = answers[question.id] === letter ? 'checked' : '';
+                    html += `
+                        <label class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer">
+                            <input type="radio" name="q${question.id}" value="${letter}" ${isChecked}
+                                   onchange="saveAnswer(${question.id}, '${letter}')"
+                                   class="mr-3 text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">${option}</span>
+                        </label>
+                    `;
+                });
+                html += '</div>';
+            } else if (question.type === 'short_answer') {
+                const value = answers[question.id] || '';
+                html += `
+                    <textarea rows="3" placeholder="Masukkan jawaban singkat..."
+                              onchange="saveAnswer(${question.id}, this.value)"
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">${value}</textarea>
+                `;
+            } else if (question.type === 'essay') {
+                const value = answers[question.id] || '';
+                html += `
+                    <textarea rows="8" placeholder="Masukkan jawaban uraian yang lengkap dan detail..."
+                              onchange="saveAnswer(${question.id}, this.value)"
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none">${value}</textarea>
+                `;
+            }
+            
+            container.innerHTML = html;
+            
+            // Update question counter
+            document.getElementById('questionCounter').textContent = `${index + 1} dari ${questions.length}`;
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            
+            if (index === questions.length - 1) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('submitBtn').classList.remove('hidden');
+                
+                // Add special submit button for question 35
+                if (question.id === 35) {
+                    const submitContainer = document.createElement('div');
+                    submitContainer.className = 'mt-6 p-4 bg-green-50 border border-green-200 rounded-lg text-center';
+                    submitContainer.innerHTML = `
+                        <p class="text-green-800 font-medium mb-3">🎉 Anda telah mencapai soal terakhir!</p>
+                        <p class="text-green-700 text-sm mb-4">Pastikan semua jawaban sudah lengkap sebelum mengirim.</p>
+                        <button onclick="submitExam()" 
+                                class="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold text-lg shadow-md">
+                            ✅ Selesai dan Kirim Jawaban
+                        </button>
+                    `;
+                    container.appendChild(submitContainer);
+                }
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('submitBtn').classList.add('hidden');
+            }
+        }
+
+        function getTypeColor(type) {
+            switch(type) {
+                case 'multiple_choice': return 'bg-blue-100 text-blue-800';
+                case 'short_answer': return 'bg-green-100 text-green-800';
+                case 'essay': return 'bg-purple-100 text-purple-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
+
+        function getTypeLabel(type) {
+            switch(type) {
+                case 'multiple_choice': return 'Pilihan Ganda';
+                case 'short_answer': return 'Jawaban Singkat';
+                case 'essay': return 'Uraian';
+                default: return 'Soal';
+            }
+        }
+
+        function saveAnswer(questionId, answer) {
+            answers[questionId] = answer;
+            updateQuestionNavigation();
+        }
+
+        function updateQuestionNavigation() {
+            questions.forEach((q, index) => {
+                const btn = document.getElementById(`nav-${index}`);
+                if (answers[q.id]) {
+                    btn.className = 'w-10 h-10 rounded-md bg-blue-500 text-white border-2 border-blue-500 hover:bg-blue-600 transition-colors';
+                } else {
+                    btn.className = 'w-10 h-10 rounded-md border-2 border-gray-300 hover:bg-gray-100 transition-colors';
+                }
+                
+                if (index === currentQuestionIndex) {
+                    btn.classList.add('ring-2', 'ring-yellow-400', 'ring-offset-2');
+                }
+            });
+        }
+
+        function updateProgressBar() {
+            const answeredCount = Object.keys(answers).length;
+            const progress = (answeredCount / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            }
+        }
+
+        function submitExam() {
+            const answeredCount = Object.keys(answers).length;
+            const unansweredCount = questions.length - answeredCount;
+            
+            let confirmMessage = `Anda akan mengirim jawaban ujian.\n\n`;
+            confirmMessage += `Soal dijawab: ${answeredCount}/${questions.length}\n`;
+            if (unansweredCount > 0) {
+                confirmMessage += `Soal belum dijawab: ${unansweredCount}\n\n`;
+                confirmMessage += `Yakin ingin mengirim jawaban sekarang?`;
+            } else {
+                confirmMessage += `Semua soal sudah dijawab.\n\nYakin ingin mengirim jawaban?`;
+            }
+            
+            if (confirm(confirmMessage)) {
+                sendAnswersToGoogleSheets();
+            }
+        }
+
+        function sendAnswersToGoogleSheets() {
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-c1qPzA0vbpZirbNnO0rHsbT-WVAuDj_WJKAgfsID27KLV2Xsmb9MWmkBWaz2qcxQ/exec';
+
+            alert('Mengirim jawaban, mohon tunggu...');
+            isExamMode = false;
+            const scoreData = calculateScore();
+            
+            const submissionData = {
+                nama: currentUser.name,
+                nomor_absen: currentUser.number,
+                kelas: currentUser.class,
+                waktu_login: currentUser.loginTime,
+                waktu_submit: new Date().toISOString(),
+                jawaban: answers,
+                skor_pilihan_ganda: scoreData.mcScore,
+                skor_jawaban_singkat: scoreData.shortScore,
+                skor_uraian: scoreData.essayScore,
+                total_skor: scoreData.totalScore,
+                persentase: scoreData.percentage
+            };
+
+            fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(submissionData),
+                })
+                .then(response => {
+                    console.log('Permintaan berhasil dikirim.');
+                    // Simpan juga ke local storage sebagai cadangan
+                    let examResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+                    examResults.push(submissionData);
+                    localStorage.setItem('examResults', JSON.stringify(examResults));
+                    
+                    alert(`🎉 Ujian Selesai!\n\n📊 Nilai Anda:\n- Pilihan Ganda: ${scoreData.mcScore}/${scoreData.mcTotal}\n- Jawaban Singkat: ${scoreData.shortScore}/${scoreData.shortTotal}\n- Uraian: ${scoreData.essayScore}/${scoreData.essayTotal}\n\n🏆 Total: ${scoreData.totalScore}/${scoreData.maxScore} (${scoreData.percentage}%)\n\n✅ Jawaban telah berhasil dikirim dan tersimpan!\nAnda akan kembali ke menu login.`);
+                    
+                    setTimeout(() => { returnToLogin(); }, 1000);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('⚠️ Gagal mengirim jawaban! Mohon periksa koneksi internet Anda. Hasil ujian tetap tersimpan di browser ini.');
+                    // Meskipun gagal, tetap simpan di local storage sebagai cadangan
+                    let examResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+                    examResults.push(submissionData);
+                    localStorage.setItem('examResults', JSON.stringify(examResults));
+                });
+        }
+
+        function konfirmasiKeluar() {
+            // Tampilkan pesan konfirmasi kepada pengguna
+            const yakinKeluar = confirm("Apakah Anda yakin ingin keluar dari ujian? Semua progres pengerjaan akan hilang.");
+
+            // Jika pengguna menekan "OK", maka panggil fungsi untuk kembali ke login
+            if (yakinKeluar) {
+                returnToLogin();
+            }
+            // Jika menekan "Cancel", tidak terjadi apa-apa
+        }
+
+        function calculateScore() {
+            let mcScore = 0, mcTotal = 0;
+            let shortScore = 0, shortTotal = 0;
+            let essayScore = 0, essayTotal = 0;
+            
+            questions.forEach(question => {
+                if (question.type === 'multiple_choice') {
+                    mcTotal++;
+                    if (answers[question.id] === question.correct) {
+                        mcScore++;
+                    }
+                } else if (question.type === 'short_answer') {
+                    shortTotal++;
+                    const userAnswer = (answers[question.id] || '').toLowerCase().trim();
+                    const correctAnswer = question.answerKey.toLowerCase().trim();
+                    
+                    // Simple matching for short answers
+                    if (userAnswer === correctAnswer || 
+                        userAnswer.includes(correctAnswer) || 
+                        correctAnswer.includes(userAnswer)) {
+                        shortScore++;
+                    }
+                } else if (question.type === 'essay') {
+                    essayTotal++;
+                    // For essay questions, give partial credit if answered
+                    if (answers[question.id] && answers[question.id].trim().length > 20) {
+                        essayScore += 0.8; // 80% credit for attempting essay
+                    }
+                }
+            });
+            
+            const maxScore = mcTotal + shortTotal + essayTotal;
+            const totalScore = mcScore + shortScore + essayScore;
+            const percentage = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+            
+            return {
+                mcScore,
+                mcTotal,
+                shortScore,
+                shortTotal,
+                essayScore: Math.round(essayScore * 10) / 10,
+                essayTotal,
+                totalScore: Math.round(totalScore * 10) / 10,
+                maxScore,
+                percentage
+            };
+        }
+
+        // Admin Functions
+        function showAdminPanel() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            loadQuestions();
+            loadQuestionsList();
+        }
+
+        function logout() {
+            location.reload();
+        }
+
+        function showTab(tabName) {
+            // Update tab buttons
+            document.getElementById('questionsTab').className = 
+                'py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700';
+            document.getElementById('resultsTab').className = 
+                'py-2 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700';
+            
+            document.getElementById(tabName + 'Tab').className = 
+                'py-2 px-1 border-b-2 border-blue-500 text-blue-600 font-medium';
+            
+            // Update content
+            document.getElementById('questionsContent').classList.toggle('hidden', tabName !== 'questions');
+            document.getElementById('resultsContent').classList.toggle('hidden', tabName !== 'results');
+        }
+
+        function loadQuestions() {
+            // In real implementation, load from Google Sheets
+            updateQuestionCounts();
+        }
+
+        function updateQuestionCounts() {
+            const mcCount = questions.filter(q => q.type === 'multiple_choice').length;
+            const shortCount = questions.filter(q => q.type === 'short_answer').length;
+            const essayCount = questions.filter(q => q.type === 'essay').length;
+            
+            document.getElementById('mcCount').textContent = mcCount;
+            document.getElementById('shortCount').textContent = shortCount;
+            document.getElementById('essayCount').textContent = essayCount;
+        }
+
+        function loadResults() {
+            // Load results from local storage (simulating Google Sheets)
+            const examResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+            
+            if (examResults.length === 0) {
+                document.getElementById('resultsTable').innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada data hasil ujian</p>';
+                return;
+            }
+            
+            let html = `
+                <div class="mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-blue-800 mb-1">Total Peserta</h3>
+                            <div class="text-2xl font-bold text-blue-600">${examResults.length}</div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-green-800 mb-1">Rata-rata Nilai</h3>
+                            <div class="text-2xl font-bold text-green-600">${calculateAverageScore(examResults)}%</div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-yellow-800 mb-1">Nilai Tertinggi</h3>
+                            <div class="text-2xl font-bold text-yellow-600">${getHighestScore(examResults)}%</div>
+                        </div>
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <h3 class="font-semibold text-red-800 mb-1">Nilai Terendah</h3>
+                            <div class="text-2xl font-bold text-red-600">${getLowestScore(examResults)}%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Absen</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PG</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Singkat</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Uraian</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">%</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu Submit</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+            `;
+            
+            examResults.forEach((result, index) => {
+                const submitDate = new Date(result.waktu_submit);
+                const formattedDate = submitDate.toLocaleString('id-ID');
+                const gradeColor = getGradeColor(result.persentase);
+                
+                html += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${result.nama}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${result.nomor_absen}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${result.kelas}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${result.skor_pilihan_ganda || 0}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${result.skor_jawaban_singkat || 0}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${result.skor_uraian || 0}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${result.total_skor || 0}</td>
+                        <td class="px-4 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full ${gradeColor}">
+                                ${result.persentase || 0}%
+                            </span>
+                        </td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm text-gray-500">${formattedDate}</td>
+                        <td class="px-4 py-4 whitespace-nowrap text-sm">
+                            <button onclick="viewDetailResult(${index})" 
+                                    class="text-blue-600 hover:text-blue-800 font-medium">
+                                Detail
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            document.getElementById('resultsTable').innerHTML = html;
+        }
+
+        function calculateAverageScore(results) {
+            if (results.length === 0) return 0;
+            const total = results.reduce((sum, result) => sum + (result.persentase || 0), 0);
+            return Math.round(total / results.length);
+        }
+
+        function getHighestScore(results) {
+            if (results.length === 0) return 0;
+            return Math.max(...results.map(result => result.persentase || 0));
+        }
+
+        function getLowestScore(results) {
+            if (results.length === 0) return 0;
+            return Math.min(...results.map(result => result.persentase || 0));
+        }
+
+        function getGradeColor(percentage) {
+            if (percentage >= 85) return 'bg-green-100 text-green-800';
+            if (percentage >= 70) return 'bg-blue-100 text-blue-800';
+            if (percentage >= 60) return 'bg-yellow-100 text-yellow-800';
+            return 'bg-red-100 text-red-800';
+        }
+
+        function viewDetailResult(index) {
+            const examResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+            const result = examResults[index];
+            
+            if (!result) return;
+            
+            let detailHtml = `
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold mb-2">Detail Hasil Ujian</h3>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div><strong>Nama:</strong> ${result.nama}</div>
+                        <div><strong>Nomor Absen:</strong> ${result.nomor_absen}</div>
+                        <div><strong>Kelas:</strong> ${result.kelas}</div>
+                        <div><strong>Waktu Submit:</strong> ${new Date(result.waktu_submit).toLocaleString('id-ID')}</div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 mb-4">
+                        <div class="bg-blue-50 p-3 rounded">
+                            <div class="font-medium text-blue-800">Pilihan Ganda</div>
+                            <div class="text-xl font-bold text-blue-600">${result.skor_pilihan_ganda || 0}</div>
+                        </div>
+                        <div class="bg-green-50 p-3 rounded">
+                            <div class="font-medium text-green-800">Jawaban Singkat</div>
+                            <div class="text-xl font-bold text-green-600">${result.skor_jawaban_singkat || 0}</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded">
+                            <div class="font-medium text-purple-800">Uraian</div>
+                            <div class="text-xl font-bold text-purple-600">${result.skor_uraian || 0}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-4 rounded">
+                        <div class="text-center">
+                            <div class="text-sm text-gray-600">Total Skor</div>
+                            <div class="text-2xl font-bold text-gray-800">${result.total_skor || 0}</div>
+                            <div class="text-lg font-medium ${getGradeColor(result.persentase || 0).replace('bg-', 'text-').replace('-100', '-600')}">${result.persentase || 0}%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            alert(detailHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+        }
+
+        function exportToGoogleSheets() {
+            const examResults = JSON.parse(localStorage.getItem('examResults') || '[]');
+            
+            if (examResults.length === 0) {
+                alert('Tidak ada data untuk diekspor!');
+                return;
+            }
+            
+            // Create CSV format for Google Sheets
+            let csvContent = 'Nama,Nomor Absen,Kelas,Skor Pilihan Ganda,Skor Jawaban Singkat,Skor Uraian,Total Skor,Persentase,Waktu Submit\n';
+            
+            examResults.forEach(result => {
+                const submitDate = new Date(result.waktu_submit).toLocaleString('id-ID');
+                csvContent += `"${result.nama}","${result.nomor_absen}","${result.kelas}",${result.skor_pilihan_ganda || 0},${result.skor_jawaban_singkat || 0},${result.skor_uraian || 0},${result.total_skor || 0},${result.persentase || 0}%,"${submitDate}"\n`;
+            });
+            
+            // Create and download CSV file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `hasil_ujian_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('Data berhasil diekspor ke file CSV!\n\nAnda dapat mengimpor file ini ke Google Sheets:\n1. Buka Google Sheets\n2. File > Import\n3. Upload file CSV yang telah diunduh\n4. Pilih "Replace spreadsheet" atau "Insert new sheet"');
+        }
+
+        function clearResults() {
+            if (confirm('Yakin ingin menghapus semua data hasil ujian?\n\nTindakan ini tidak dapat dibatalkan!')) {
+                localStorage.removeItem('examResults');
+                loadResults();
+                alert('Semua data hasil ujian telah dihapus!');
+            }
+        }
+
+        // Question Management Functions
+        function showAddQuestionModal() {
+            document.getElementById('addQuestionModal').classList.remove('hidden');
+        }
+
+        function hideAddQuestionModal() {
+            document.getElementById('addQuestionModal').classList.add('hidden');
+            document.getElementById('addQuestionForm').reset();
+            document.getElementById('mcOptions').classList.add('hidden');
+            document.getElementById('answerKey').classList.add('hidden');
+        }
+
+        function updateQuestionForm() {
+            const type = document.getElementById('questionType').value;
+            const mcOptions = document.getElementById('mcOptions');
+            const answerKey = document.getElementById('answerKey');
+            
+            if (type === 'multiple_choice') {
+                mcOptions.classList.remove('hidden');
+                answerKey.classList.add('hidden');
+            } else if (type === 'short_answer' || type === 'essay') {
+                mcOptions.classList.add('hidden');
+                answerKey.classList.remove('hidden');
+            } else {
+                mcOptions.classList.add('hidden');
+                answerKey.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('addQuestionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const type = document.getElementById('questionType').value;
+            const questionText = document.getElementById('questionText').value;
+            
+            let newQuestion = {
+                id: Math.max(...questions.map(q => q.id)) + 1,
+                type: type,
+                question: questionText
+            };
+            
+            if (type === 'multiple_choice') {
+                const optionA = document.getElementById('optionA').value;
+                const optionB = document.getElementById('optionB').value;
+                const optionC = document.getElementById('optionC').value;
+                const optionD = document.getElementById('optionD').value;
+                const correct = document.getElementById('correctAnswer').value;
+                
+                if (!optionA || !optionB || !optionC || !optionD || !correct) {
+                    alert('Harap lengkapi semua opsi dan kunci jawaban!');
+                    return;
+                }
+                
+                newQuestion.options = [`A. ${optionA}`, `B. ${optionB}`, `C. ${optionC}`, `D. ${optionD}`];
+                newQuestion.correct = correct;
+            } else {
+                const answerKeyText = document.getElementById('answerKeyText').value;
+                newQuestion.answerKey = answerKeyText;
+            }
+            
+            questions.push(newQuestion);
+            updateQuestionCounts();
+            loadQuestionsList();
+            hideAddQuestionModal();
+            
+            alert('Soal berhasil ditambahkan!');
+        });
+
+        function loadQuestionsList() {
+            const container = document.getElementById('questionsList');
+            const filterType = document.getElementById('filterType').value;
+            
+            let filteredQuestions = questions;
+            if (filterType) {
+                filteredQuestions = questions.filter(q => q.type === filterType);
+            }
+            
+            if (filteredQuestions.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-8">Belum ada soal</p>';
+                return;
+            }
+            
+            let html = '';
+            filteredQuestions.forEach(question => {
+                html += `
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-sm font-medium text-gray-600">Soal #${question.id}</span>
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium ${getTypeColor(question.type)}">
+                                        ${getTypeLabel(question.type)}
+                                    </span>
+                                </div>
+                                <p class="text-gray-800 mb-3">${question.question}</p>
+                                
+                                ${question.type === 'multiple_choice' ? `
+                                    <div class="space-y-1 mb-2">
+                                        ${question.options.map(option => `<p class="text-sm text-gray-600">${option}</p>`).join('')}
+                                    </div>
+                                    <p class="text-sm font-medium text-green-600">Kunci: ${question.correct}</p>
+                                ` : ''}
+                                
+                                ${question.answerKey ? `
+                                    <div class="mt-2">
+                                        <p class="text-sm font-medium text-gray-700">Kunci Jawaban:</p>
+                                        <p class="text-sm text-gray-600">${question.answerKey}</p>
+                                    </div>
+                                ` : ''}
+                            </div>
+                            
+                            <div class="flex gap-2 ml-4">
+                                <button onclick="editQuestion(${question.id})" 
+                                        class="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600">
+                                    Edit
+                                </button>
+                                <button onclick="deleteQuestion(${question.id})" 
+                                        class="bg-red-500 text-white px-3 py-1 rounded text-sm hover:bg-red-600">
+                                    Hapus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function filterQuestions() {
+            loadQuestionsList();
+        }
+
+        function editQuestion(id) {
+            const question = questions.find(q => q.id === id);
+            if (!question) return;
+            
+            document.getElementById('editQuestionId').value = id;
+            document.getElementById('editQuestionType').value = question.type;
+            document.getElementById('editQuestionText').value = question.question;
+            
+            if (question.type === 'multiple_choice') {
+                document.getElementById('editOptionA').value = question.options[0].substring(3);
+                document.getElementById('editOptionB').value = question.options[1].substring(3);
+                document.getElementById('editOptionC').value = question.options[2].substring(3);
+                document.getElementById('editOptionD').value = question.options[3].substring(3);
+                document.getElementById('editCorrectAnswer').value = question.correct;
+            } else {
+                document.getElementById('editAnswerKeyText').value = question.answerKey || '';
+            }
+            
+            updateEditQuestionForm();
+            document.getElementById('editQuestionModal').classList.remove('hidden');
+        }
+
+        function updateEditQuestionForm() {
+            const type = document.getElementById('editQuestionType').value;
+            const mcOptions = document.getElementById('editMcOptions');
+            const answerKey = document.getElementById('editAnswerKey');
+            
+            if (type === 'multiple_choice') {
+                mcOptions.classList.remove('hidden');
+                answerKey.classList.add('hidden');
+            } else {
+                mcOptions.classList.add('hidden');
+                answerKey.classList.remove('hidden');
+            }
+        }
+
+        function hideEditQuestionModal() {
+            document.getElementById('editQuestionModal').classList.add('hidden');
+        }
+
+        document.getElementById('editQuestionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editQuestionId').value);
+            const type = document.getElementById('editQuestionType').value;
+            const questionText = document.getElementById('editQuestionText').value;
+            
+            const questionIndex = questions.findIndex(q => q.id === id);
+            if (questionIndex === -1) return;
+            
+            questions[questionIndex].type = type;
+            questions[questionIndex].question = questionText;
+            
+            if (type === 'multiple_choice') {
+                const optionA = document.getElementById('editOptionA').value;
+                const optionB = document.getElementById('editOptionB').value;
+                const optionC = document.getElementById('editOptionC').value;
+                const optionD = document.getElementById('editOptionD').value;
+                const correct = document.getElementById('editCorrectAnswer').value;
+                
+                questions[questionIndex].options = [`A. ${optionA}`, `B. ${optionB}`, `C. ${optionC}`, `D. ${optionD}`];
+                questions[questionIndex].correct = correct;
+                delete questions[questionIndex].answerKey;
+            } else {
+                const answerKeyText = document.getElementById('editAnswerKeyText').value;
+                questions[questionIndex].answerKey = answerKeyText;
+                delete questions[questionIndex].options;
+                delete questions[questionIndex].correct;
+            }
+            
+            updateQuestionCounts();
+            loadQuestionsList();
+            hideEditQuestionModal();
+            
+            alert('Soal berhasil diupdate!');
+        });
+
+        function deleteQuestion(id) {
+            if (confirm('Yakin ingin menghapus soal ini?')) {
+                questions = questions.filter(q => q.id !== id);
+                updateQuestionCounts();
+                loadQuestionsList();
+                alert('Soal berhasil dihapus!');
+            }
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'987c44d5234aa620',t:'MTc1OTMyNDk0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
